@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useReveal } from './hooks/useReveal'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
@@ -12,14 +12,26 @@ import { CtaBand } from './components/CtaBand'
 import { Reviews } from './components/Reviews'
 import { Footer } from './components/Footer'
 import { EnquiryModal } from './components/EnquiryModal'
-import { SITE } from './data/content'
-
-const WHATSAPP_ICON = '/images/theme/WhatsApp_icon.png'
+import { ENQUIRE } from './data/content'
 
 export default function App() {
   const [enquiryOpen, setEnquiryOpen] = useState(false)
   const openEnquiry = useCallback(() => setEnquiryOpen(true), [])
   useReveal()
+
+  // Links that used to open the original website's contact or tour pages now point to #enquire:
+  // they open the enquiry form here instead.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      if ((e.target as Element | null)?.closest?.(`a[href="${ENQUIRE}"]`)) {
+        e.preventDefault()
+        setEnquiryOpen(true)
+      }
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
 
   return (
     <>
@@ -39,9 +51,6 @@ export default function App() {
         <Reviews />
       </main>
       <Footer onEnquire={openEnquiry} />
-      <a className="wa-float" href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Chat with Praxis Holidays on WhatsApp">
-        <img src={WHATSAPP_ICON} alt="" width="56" height="56" />
-      </a>
       <EnquiryModal open={enquiryOpen} onClose={() => setEnquiryOpen(false)} />
     </>
   )

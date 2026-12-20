@@ -4,7 +4,7 @@ import { dims } from '../data/images'
 export function Articles() {
   const [first, ...rest] = A.items
   return (
-    <section className="section arts" aria-labelledby="art-h">
+    <section className="section arts" id="articles" aria-labelledby="art-h">
       <div className="wrap">
         <div className="sec-head" data-reveal>
           <h2 id="art-h" className="display">

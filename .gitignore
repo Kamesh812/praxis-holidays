@@ -45,3 +45,6 @@ desktop.ini
 *.njsproj
 *.sln
 *.sw?
+
+# Design research: third-party screenshots, internal reference only (never commit)
+research/

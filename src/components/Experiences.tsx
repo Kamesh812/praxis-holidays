@@ -3,7 +3,7 @@ import { dims } from '../data/images'
 
 export function Experiences() {
   return (
-    <section className="section exps" aria-labelledby="exp-h">
+    <section className="section exps" id="experiences" aria-labelledby="exp-h">
       <div className="wrap exps-grid">
         <div className="exps-lead" data-reveal>
           <h2 id="exp-h" className="display">

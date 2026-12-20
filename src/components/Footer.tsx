@@ -61,11 +61,6 @@ export function Footer({ onEnquire }: { onEnquire: () => void }) {
             <li>
               <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
             </li>
-            <li>
-              <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer">
-                WhatsApp
-              </a>
-            </li>
           </ul>
           <button type="button" className="btn btn-light" onClick={onEnquire}>
             {F.getInTouch}

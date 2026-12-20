@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { DESTINATION_MENU, EXPERIENCE_MENU, MAIN_LINKS, SITE, TOUR_MENU, FOOTER, site } from '../data/content'
 import { dims } from '../data/images'
 
@@ -158,8 +158,20 @@ export function Header({ onEnquire }: { onEnquire: () => void }) {
     }
   }, [mobile])
 
+  // Search used to go to the original website. It now searches this page: the first tour, destination,
+  // experience or article whose name matches is scrolled into view (else the tours section).
+  const onSearch = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const q = String(new FormData(e.currentTarget).get('s') ?? '').trim().toLowerCase()
+    const names = document.querySelectorAll<HTMLElement>('main :is(.tc-title, .dest h3, .wcard span, .exp-list span, .art h3)')
+    const hit = q ? [...names].find((n) => n.textContent?.toLowerCase().includes(q)) : undefined
+    setOpen(null)
+    setMobile(false)
+    ;(hit ?? document.getElementById('tours'))?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+
   const search = (
-    <form className="hsearch" role="search" action={`${site('/')}`} method="get">
+    <form className="hsearch" role="search" onSubmit={onSearch}>
       <label className="sr" htmlFor="hs-q">
         Search
       </label>
@@ -174,7 +186,19 @@ export function Header({ onEnquire }: { onEnquire: () => void }) {
   )
 
   return (
-    <header className={`hdr ${scrolled ? 'is-scrolled' : ''}`} ref={ref} onMouseLeave={() => setOpen(null)}>
+    <header
+      id="top"
+      className={`hdr ${scrolled ? 'is-scrolled' : ''}`}
+      ref={ref}
+      onMouseLeave={() => setOpen(null)}
+      onClick={(e) => {
+        // In-page links: close the menus so the section they point to is visible.
+        if ((e.target as Element).closest('a[href^="#"]')) {
+          setOpen(null)
+          setMobile(false)
+        }
+      }}
+    >
       <div className="hdr-bar">
         <a className="hdr-logo" href={site('/')} aria-label="Praxis Holidays home">
           {/* Dark-text logo (the white version sits on the dark footer). */}

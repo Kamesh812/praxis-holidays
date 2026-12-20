@@ -50,7 +50,7 @@ export function TourShowcase() {
   }
 
   return (
-    <section className="section tours" aria-labelledby="tours-h1">
+    <section className="section tours" id="tours" aria-labelledby="tours-h1">
       <div className="wrap">
         <h1 id="tours-h1" className="display tours-h1" data-reveal>
           {TOURS_H1}

@@ -3,7 +3,7 @@ import { dims } from '../data/images'
 
 export function WhyUs() {
   return (
-    <section className="section why" aria-labelledby="why-h">
+    <section className="section why" id="why" aria-labelledby="why-h">
       <div className="wrap why-grid">
         <div className="why-lead" data-reveal>
           <h2 id="why-h" className="display">
