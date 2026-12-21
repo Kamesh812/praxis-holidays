@@ -5,9 +5,10 @@ import { ENQUIRY, SITE } from '../data/content'
 /*
  * Mirrors the live Contact Form 7 form (id 842, CF7 6.1.6) on praxisholidays.com:
  * same field names, required rules, max lengths, validation messages, destination list,
- * reCAPTCHA v2 site key and anti-spam fields. Submissions go to the same CF7 REST endpoint.
- * Delivery only works where Google accepts this reCAPTCHA key (the praxisholidays.com domain)
- * and the WordPress REST API answers cross-origin requests; see README "Enquiry form".
+ * and anti-spam fields. Submissions go to the same CF7 REST endpoint.
+ * The Google reCAPTCHA check was removed from this form on request. The live CF7 form still
+ * expects a reCAPTCHA token, so delivery depends on the WordPress side accepting submissions
+ * without one (and answering cross-origin requests); see README "Enquiry form".
  */
 const CF7 = {
   endpoint: 'https://praxisholidays.com/wp-json/contact-form-7/v1/contact-forms/842/feedback',
@@ -19,7 +20,6 @@ const CF7 = {
     _wpcf7_container_post: '0',
     _wpcf7_posted_data_hash: '',
   },
-  recaptchaSiteKey: '6LezsrMUAAAAAKhxKCpV8RrmzCXo37Fzk3oJDCP7',
   // WP Armour honeypot field the live form injects with JavaScript (name and value as served on 19 Dec 2026).
   wpArmour: { name: 'qyzwkv3485', value: '676446' },
   maxLength: { 'your-name': 400, 'sur-name': 400, 'your-email': 400, 'your-subject': 400, 'your-message': 2000 } as Record<string, number>,
@@ -31,34 +31,6 @@ const CODES = Array.from(new Set(ENQUIRY.countryCodes.split(',')))
 const L = ENQUIRY.labels
 const E = ENQUIRY.errors
 
-type Grecaptcha = {
-  render: (el: HTMLElement, opts: { sitekey: string }) => number
-  getResponse: (id?: number) => string
-  reset: (id?: number) => void
-}
-declare global {
-  interface Window {
-    grecaptcha?: Grecaptcha & { ready?: (cb: () => void) => void }
-    __praxisRecaptchaLoaded?: () => void
-  }
-}
-
-let recaptchaPromise: Promise<void> | null = null
-function loadRecaptcha(): Promise<void> {
-  if (recaptchaPromise) return recaptchaPromise
-  recaptchaPromise = new Promise((resolve, reject) => {
-    window.__praxisRecaptchaLoaded = () => resolve()
-    const s = document.createElement('script')
-    s.src = 'https://www.google.com/recaptcha/api.js?onload=__praxisRecaptchaLoaded&render=explicit'
-    s.async = true
-    s.onerror = () => {
-      recaptchaPromise = null
-      reject(new Error('recaptcha'))
-    }
-    document.head.appendChild(s)
-  })
-  return recaptchaPromise
-}
 
 type Errors = Record<string, string>
 type State = 'idle' | 'sending' | 'sent' | 'failed'
@@ -75,12 +47,9 @@ function validate(data: FormData): Errors {
 
 export function EnquiryModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const captchaEl = useRef<HTMLDivElement>(null)
-  const widget = useRef<number | null>(null)
   const [state, setState] = useState<State>('idle')
   const [errors, setErrors] = useState<Errors>({})
   const [serverMsg, setServerMsg] = useState('')
-  const [captchaMsg, setCaptchaMsg] = useState('')
   const uid = useId()
 
   useEffect(() => {
@@ -88,22 +57,6 @@ export function EnquiryModal({ open, onClose }: { open: boolean; onClose: () => 
     if (!d) return
     if (open && !d.open) d.showModal()
     if (!open && d.open) d.close()
-  }, [open])
-
-  // Load and render reCAPTCHA only when the form is first opened.
-  useEffect(() => {
-    if (!open || widget.current !== null) return
-    let live = true
-    loadRecaptcha()
-      .then(() => {
-        if (live && captchaEl.current && window.grecaptcha && widget.current === null) {
-          widget.current = window.grecaptcha.render(captchaEl.current, { sitekey: CF7.recaptchaSiteKey })
-        }
-      })
-      .catch(() => setCaptchaMsg('The reCAPTCHA check could not be loaded.'))
-    return () => {
-      live = false
-    }
   }, [open])
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -118,18 +71,9 @@ export function EnquiryModal({ open, onClose }: { open: boolean; onClose: () => 
       ;(form.elements.namedItem(firstBad) as HTMLElement | null)?.focus()
       return
     }
-    const token = widget.current !== null && window.grecaptcha ? window.grecaptcha.getResponse(widget.current) : ''
-    if (!token) {
-      setCaptchaMsg('Please complete the reCAPTCHA check.')
-      return
-    }
-    setCaptchaMsg('')
-
     const body = new FormData()
     for (const [k, v] of Object.entries(CF7.hidden)) body.append(k, v)
-    body.append('_wpcf7_recaptcha_response', token)
     data.forEach((v, k) => body.append(k, v))
-    body.append('g-recaptcha-response', token)
     const qs = new URLSearchParams(window.location.search)
     for (const k of CF7.tracking) body.append(k, qs.get(k) ?? '')
     body.append(CF7.wpArmour.name, CF7.wpArmour.value)
@@ -150,7 +94,6 @@ export function EnquiryModal({ open, onClose }: { open: boolean; onClose: () => 
       setServerMsg('')
       setState('failed')
     }
-    if (widget.current !== null) window.grecaptcha?.reset(widget.current)
   }
 
   const close = () => {
@@ -259,13 +202,6 @@ export function EnquiryModal({ open, onClose }: { open: boolean; onClose: () => 
                 <input type="text" name="alt_s" tabIndex={-1} autoComplete="off" />
               </label>
             </div>
-
-            <div className="captcha" ref={captchaEl} />
-            {captchaMsg && (
-              <p className="f-err" role="alert">
-                {captchaMsg}
-              </p>
-            )}
 
             {state === 'failed' && (
               <p className="note" role="alert">

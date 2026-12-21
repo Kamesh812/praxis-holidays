@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { CTA, HERO_SLIDES, TOURS_CTA, site } from '../data/content'
+import { HERO_SLIDES, TOURS_CTA, site } from '../data/content'
 import { dims } from '../data/images'
 import { useMedia } from '../hooks/useMedia'
 import { revealCopy, startPointerDepth } from '../motion/heroMotion'
@@ -15,7 +15,7 @@ const POSTER = { src: '/video/hero-poster.webp', width: 1280, height: 720 }
 const noop = () => () => {}
 const useHydrated = () => useSyncExternalStore(noop, () => true, () => false)
 
-export function Hero({ onEnquire }: { onEnquire: () => void }) {
+export function Hero() {
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
   const [hover, setHover] = useState(false)
@@ -147,9 +147,6 @@ export function Hero({ onEnquire }: { onEnquire: () => void }) {
               <p className="hero-title">{sl.title}</p>
               <p className="hero-text">{sl.text}</p>
               <div className="hero-actions">
-                <button type="button" className="btn btn-light" onClick={onEnquire}>
-                  {CTA.button}
-                </button>
                 <a className="btn btn-ghost" href={site(TOURS_CTA.href)}>
                   {TOURS_CTA.label}
                 </a>

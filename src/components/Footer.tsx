@@ -2,7 +2,7 @@ import { FOOTER as F, SITE, site } from '../data/content'
 import { dims } from '../data/images'
 import { SocialIcon } from './SocialIcon'
 
-export function Footer({ onEnquire }: { onEnquire: () => void }) {
+export function Footer() {
   return (
     <footer className="ftr">
       <div className="wrap ftr-grid">
@@ -50,7 +50,7 @@ export function Footer({ onEnquire }: { onEnquire: () => void }) {
           </ul>
         </nav>
 
-        <div>
+        <div id="contact">
           <h2>{F.reachUs}</h2>
           <ul>
             {SITE.phones.map((p) => (
@@ -62,9 +62,6 @@ export function Footer({ onEnquire }: { onEnquire: () => void }) {
               <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
             </li>
           </ul>
-          <button type="button" className="btn btn-light" onClick={onEnquire}>
-            {F.getInTouch}
-          </button>
           <ul className="badges">
             {SITE.badges.map((b) => (
               <li key={b.href}>

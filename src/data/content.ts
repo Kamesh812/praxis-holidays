@@ -3,25 +3,24 @@
 
 // The `href` paths in this file are the original site's page paths, kept as data. The homepage no longer
 // links to the original website: `site()` maps each path to the matching section of this page instead.
-// `#enquire` opens the enquiry form (handled in App.tsx). Pages that have no equivalent here
+// Contact links go to the footer's "Reach Us" details (#contact). Individual tours and experiences go to their section of this page. Pages that have no equivalent here
 // (FAQ, policies, disclaimer) get no destination, so their text stays but is not a link.
-export const ENQUIRE = '#enquire'
 export const site = (path: string): string | undefined => {
   if (/^(https?:|mailto:|tel:)/.test(path)) return path
   const p = path.replace(/^https?:\/\/[^/]+/, '')
   if (p === '/' || p === '') return '#top'
-  const [, first = '', rest = ''] = p.match(/^\/([^/?#]*)\/?([^?#]*)/) ?? []
+  const [, first = ''] = p.match(/^\/([^/?#]*)/) ?? []
   switch (first) {
     case 'destinations':
       return '#destinations'
     case 'tours':
-      return rest.trim() ? ENQUIRE : '#tours' // one tour → enquire about it; the listing → the tours section
+      return '#tours' // the listing and each tour → the tours section
     case 'experiences':
-      return rest.trim() ? ENQUIRE : '#experiences'
+      return '#experiences'
     case 'about-us':
       return '#why'
     case 'contact-us':
-      return ENQUIRE
+      return '#contact'
     case 'blogs':
       return '#articles'
     case 'faq':

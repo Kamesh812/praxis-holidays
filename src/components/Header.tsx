@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { DESTINATION_MENU, EXPERIENCE_MENU, MAIN_LINKS, SITE, TOUR_MENU, FOOTER, site } from '../data/content'
+import { DESTINATION_MENU, EXPERIENCE_MENU, MAIN_LINKS, SITE, TOUR_MENU, site } from '../data/content'
 import { dims } from '../data/images'
 
 type MenuId = 'destinations' | 'tours' | 'experiences'
@@ -110,7 +110,7 @@ function Panel({ id }: { id: MenuId }) {
   )
 }
 
-export function Header({ onEnquire }: { onEnquire: () => void }) {
+export function Header() {
   const [open, setOpen] = useState<MenuId | null>(null)
   const [mobile, setMobile] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -232,9 +232,6 @@ export function Header({ onEnquire }: { onEnquire: () => void }) {
 
         <div className="hdr-tools">
           {search}
-          <button type="button" className="btn btn-dark hdr-cta" onClick={onEnquire}>
-            {FOOTER.getInTouch}
-          </button>
           <button
             type="button"
             className="burger"
@@ -317,16 +314,6 @@ export function Header({ onEnquire }: { onEnquire: () => void }) {
             {l.label}
           </a>
         ))}
-        <button
-          type="button"
-          className="btn btn-dark"
-          onClick={() => {
-            setMobile(false)
-            onEnquire()
-          }}
-        >
-          {FOOTER.getInTouch}
-        </button>
       </div>
     </header>
   )

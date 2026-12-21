@@ -36,11 +36,13 @@ Yoast JSON-LD **byte-for-byte** as served on 19 Dec 2026.
 
 ## Enquiry form
 Mirrors the live Contact Form 7 form #842 (field names, labels, rules, messages, destination list,
-reCAPTCHA v2 site key, honeypots) and posts to the same CF7 REST endpoint. **Delivery has not been
-tested** (it would send a real enquiry). It can only succeed on a domain the reCAPTCHA key allows
-(praxisholidays.com) and if the WordPress REST API accepts the request from that origin.
-To test: deploy to the real domain/staging that the key allows, send one clearly-marked test enquiry
-with Praxis's agreement, and confirm it arrives in enquiry@praxisholidays.com.
+honeypots) and posts to the same CF7 REST endpoint. The Google reCAPTCHA check was removed from this
+form on request (21 Dec 2026). **Delivery has not been tested** (it would send a real enquiry). The live
+CF7 form still has reCAPTCHA enabled, so it will likely reject these submissions as spam until reCAPTCHA
+is turned off for form #842 in WordPress (or another delivery route is set up), and the WordPress REST
+API must accept the request from this site's origin.
+To test: deploy to the real domain/staging, send one clearly-marked test enquiry with Praxis's
+agreement, and confirm it arrives in enquiry@praxisholidays.com.
 
 ## Troubleshooting: blank / white page
 - Always open the site through Vite: `npm run dev` (then the printed http://localhost:5173/), or
