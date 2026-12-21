@@ -22,7 +22,10 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="msapplication-TileImage" content="/images/uploads/2022/01/favicon-1.ico" />
 
-    <link rel="preload" as="image" href="/images/uploads/2022/01/2-5.1-1.webp" fetchpriority="high" />
+    <!-- Hero first paint: the clip's first frame (video poster); the first slide photo only when the
+         visitor prefers reduced motion (no clip then). Keep in sync with src/components/Hero.tsx. -->
+    <link rel="preload" as="image" href="/video/hero-poster.webp" fetchpriority="high" media="(prefers-reduced-motion: no-preference)" />
+    <link rel="preload" as="image" href="/images/uploads/2022/01/2-5.1-1.webp" fetchpriority="high" media="(prefers-reduced-motion: reduce)" />
 
     <!-- Hero entrance: hide the hero text only when motion is allowed; src/motion/heroMotion.ts reveals it
          (and a CSS fallback reveals it after 2.6s if the app script never runs). -->

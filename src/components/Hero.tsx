@@ -1,12 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { CTA, HERO_SLIDES, TOURS_CTA, site } from '../data/content'
 import { dims } from '../data/images'
 import { useMedia } from '../hooks/useMedia'
 import { revealCopy, startPointerDepth } from '../motion/heroMotion'
 
 // Licensed background clip: "Drone Shot of a Beautiful Beach" by Taryn Elliott (Pexels licence).
-// See public/video/LICENCE.txt. The first slide's photo is the poster and the fallback.
+// See public/video/LICENCE.txt. The poster is the clip's own first frame, so the page shows the
+// same beach from the first paint until the clip plays (no other picture in between).
+// The slide photos are only used when there is no clip (reduced motion, or the clip fails).
 const VIDEO = { webm: '/video/hero.webm', mp4: '/video/hero.mp4' }
+const POSTER = { src: '/video/hero-poster.webp', width: 1280, height: 720 }
+
+// False in the prerendered HTML and during hydration, true once the app runs in the browser.
+const noop = () => () => {}
+const useHydrated = () => useSyncExternalStore(noop, () => true, () => false)
 
 export function Hero({ onEnquire }: { onEnquire: () => void }) {
   const [i, setI] = useState(0)
@@ -68,30 +75,52 @@ export function Hero({ onEnquire }: { onEnquire: () => void }) {
     else v.play().catch(() => undefined)
   }, [paused, reduce])
 
-  const showVideo = !reduce && !videoFailed
+  const hydrated = useHydrated()
+  // The clip is never part of the prerendered HTML: the browser only fetches it once the app knows
+  // the visitor does not prefer reduced motion. Until then the poster below (the clip's first frame)
+  // is shown, so nothing changes on screen when the clip starts.
+  const useVideo = !reduce && !videoFailed
+  const showVideo = useVideo && hydrated
 
   return (
     <section
       ref={sectionRef}
-      className={['hero', showVideo && 'has-video', (paused || hover) && 'is-held', paused && 'is-paused'].filter(Boolean).join(' ')}
+      className={['hero', useVideo && 'has-video', (paused || hover) && 'is-held', paused && 'is-paused'].filter(Boolean).join(' ')}
       aria-roledescription="carousel"
       aria-label="Featured journeys"
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
     >
       <div className="hero-media" aria-hidden="true">
-        {HERO_SLIDES.map((sl, n) => (
-          <img
-            key={sl.image}
-            className={n === i ? 'is-on' : ''}
-            src={sl.image}
-            alt=""
-            {...dims(sl.image)}
-            fetchPriority={n === 0 ? 'high' : 'low'}
-            loading={n === 0 ? 'eager' : 'lazy'}
-            decoding="async"
-          />
-        ))}
+        {useVideo ? (
+          // Prerendered HTML: visitors who prefer reduced motion get the first slide photo straight
+          // away (that is what they see after load too); everyone else gets the clip's first frame.
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcSet={HERO_SLIDES[0].image} />
+            <img
+              className="hero-poster is-on"
+              src={POSTER.src}
+              alt=""
+              width={POSTER.width}
+              height={POSTER.height}
+              fetchPriority="high"
+              decoding="async"
+            />
+          </picture>
+        ) : (
+          HERO_SLIDES.map((sl, n) => (
+            <img
+              key={sl.image}
+              className={n === i ? 'is-on' : ''}
+              src={sl.image}
+              alt=""
+              {...dims(sl.image)}
+              fetchPriority={n === 0 ? 'high' : 'low'}
+              loading={n === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+          ))
+        )}
         {showVideo && (
           <video
             ref={videoRef}
@@ -101,7 +130,7 @@ export function Hero({ onEnquire }: { onEnquire: () => void }) {
             loop
             playsInline
             preload="metadata"
-            poster={HERO_SLIDES[0].image}
+            poster={POSTER.src}
             onError={() => setVideoFailed(true)}
           >
             <source src={VIDEO.webm} type="video/webm" />
