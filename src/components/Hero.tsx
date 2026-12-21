@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CTA, HERO_SLIDES, TOURS_CTA, site } from '../data/content'
 import { dims } from '../data/images'
 import { useMedia } from '../hooks/useMedia'
+import { revealCopy, startPointerDepth } from '../motion/heroMotion'
 
 // Licensed background clip: "Drone Shot of a Beautiful Beach" by Taryn Elliott (Pexels licence).
 // See public/video/LICENCE.txt. The first slide's photo is the poster and the fallback.
@@ -14,12 +15,50 @@ export function Hero({ onEnquire }: { onEnquire: () => void }) {
   const [videoFailed, setVideoFailed] = useState(false)
   const reduce = useMedia('(prefers-reduced-motion: reduce)')
   const videoRef = useRef<HTMLVideoElement>(null)
+  const sectionRef = useRef<HTMLElement>(null)
+  const firstReveal = useRef(true)
 
+  // Slides advance when the active slide's progress line finishes (7s, see .hero-progress in
+  // index.css). Hover and the Pause button freeze the line, so the slide resumes where it stopped.
+  // Reduced motion: the line does not animate, so slides only change from the controls.
+  const next = () => setI((n) => (n + 1) % HERO_SLIDES.length)
+
+  // Headline line-by-line entrance on load, and again on every slide change.
   useEffect(() => {
-    if (paused || hover || reduce) return
-    const t = window.setInterval(() => setI((n) => (n + 1) % HERO_SLIDES.length), 7000)
-    return () => window.clearInterval(t)
-  }, [paused, hover, reduce])
+    const copy = sectionRef.current?.querySelectorAll<HTMLElement>('.hero-copy')[i]
+    const intro = firstReveal.current
+    firstReveal.current = false
+    if (!copy) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // The CSS safety net reveals the text after 2.6s if this script is late; don't replay it then.
+    if (reduced || (intro && !document.documentElement.classList.contains('hero-intro'))) {
+      document.documentElement.classList.remove('hero-intro')
+      return
+    }
+    if (intro && performance.now() > 2400) {
+      document.documentElement.classList.remove('hero-intro')
+      return
+    }
+    void revealCopy(copy, intro)
+  }, [i])
+
+  // Subtle depth on desktop with a mouse.
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el || reduce) return
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)')
+    let stop: (() => void) | undefined
+    const sync = () => {
+      stop?.()
+      stop = mq.matches ? startPointerDepth(el) : undefined
+    }
+    sync()
+    mq.addEventListener('change', sync)
+    return () => {
+      mq.removeEventListener('change', sync)
+      stop?.()
+    }
+  }, [reduce])
 
   // Pause/play the background clip with the carousel control and reduced-motion preference.
   useEffect(() => {
@@ -33,7 +72,8 @@ export function Hero({ onEnquire }: { onEnquire: () => void }) {
 
   return (
     <section
-      className={`hero ${showVideo ? 'has-video' : ''}`}
+      ref={sectionRef}
+      className={['hero', showVideo && 'has-video', (paused || hover) && 'is-held', paused && 'is-paused'].filter(Boolean).join(' ')}
       aria-roledescription="carousel"
       aria-label="Featured journeys"
       onMouseEnter={() => setHover(true)}
@@ -99,7 +139,9 @@ export function Hero({ onEnquire }: { onEnquire: () => void }) {
                   aria-label={`Slide ${n + 1} of ${HERO_SLIDES.length}`}
                   aria-current={n === i}
                   onClick={() => setI(n)}
-                />
+                >
+                  <span className="hero-progress" aria-hidden="true" onAnimationEnd={n === i ? next : undefined} />
+                </button>
               </li>
             ))}
           </ol>

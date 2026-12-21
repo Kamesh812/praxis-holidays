@@ -8,7 +8,18 @@ const Arrow = ({ dir }: { dir: 1 | -1 }) => (
 )
 
 /** Scroll-snap rail with previous / next buttons. Keyboard-scrollable. */
-export function Rail({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
+export function Rail({
+  label,
+  children,
+  className = '',
+  extra,
+}: {
+  label: string
+  children: ReactNode
+  className?: string
+  /** Optional extra control shown before the arrows (e.g. a pause button). */
+  extra?: ReactNode
+}) {
   const ref = useRef<HTMLUListElement>(null)
   const go = (dir: 1 | -1) => {
     const el = ref.current
@@ -22,6 +33,7 @@ export function Rail({ label, children, className = '' }: { label: string; child
         {children}
       </ul>
       <div className="rail-ctl">
+        {extra}
         <button type="button" onClick={() => go(-1)} aria-label={`${label}: previous`}>
           <Arrow dir={-1} />
         </button>
