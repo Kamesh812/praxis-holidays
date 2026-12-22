@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { TOURS, TOURS_H1, site } from '../data/content'
 import { dims } from '../data/images'
-import type { HorizontalHandle } from '../motion/horizontalTours'
 
 const Chevron = ({ dir }: { dir: 1 | -1 }) => (
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -18,15 +17,11 @@ function splitPrice(price: string): [string, string] {
 export function TourShowcase() {
   const track = useRef<HTMLUListElement>(null)
   const section = useRef<HTMLElement>(null)
-  const shell = useRef<HTMLDivElement>(null)
-  const controls = useRef<HTMLDivElement>(null)
-  const horizontal = useRef<HorizontalHandle | null>(null)
   const [edges, setEdges] = useState({ start: true, end: false })
 
   const measure = useCallback(() => {
     const el = track.current
-    // While the scroll-driven mode runs, the arrows follow the page scroll instead.
-    if (!el || section.current?.classList.contains('is-hscroll')) return
+    if (!el) return
     const max = el.scrollWidth - el.clientWidth
     setEdges({ start: el.scrollLeft <= 4, end: el.scrollLeft >= max - 4 })
   }, [])
@@ -43,46 +38,7 @@ export function TourShowcase() {
     }
   }, [measure])
 
-  // Desktop and tablet: the cards move horizontally as the page scrolls (see motion/horizontalTours).
-  useEffect(() => {
-    const [sec, sh, tr] = [section.current, shell.current, track.current]
-    if (!sec || !sh || !tr) return
-    let cancelled = false
-    const ac = new AbortController()
-    import('../motion/horizontalTours')
-      .then((m) =>
-        m.startHorizontalTours({
-          section: sec,
-          shell: sh,
-          track: tr,
-          controls: controls.current,
-          signal: ac.signal,
-          onProgress: (p) => {
-            const start = p <= 0.01
-            const end = p >= 0.99
-            setEdges((e) => (e.start === start && e.end === end ? e : { start, end }))
-          },
-        }),
-      )
-      .then((h) => {
-        if (cancelled) h?.stop()
-        else horizontal.current = h
-      })
-      .catch(() => undefined) // the normal swipeable carousel keeps working
-    return () => {
-      cancelled = true
-      ac.abort()
-      horizontal.current?.stop()
-      horizontal.current = null
-      measure()
-    }
-  }, [measure])
-
   const go = (dir: 1 | -1) => {
-    if (horizontal.current && section.current?.classList.contains('is-hscroll')) {
-      horizontal.current.step(dir)
-      return
-    }
     const el = track.current
     if (!el) return
     const card = el.querySelector<HTMLElement>('.tc-card')
@@ -99,7 +55,19 @@ export function TourShowcase() {
         </h1>
       </div>
 
-      <div className="tc-shell" data-reveal ref={shell}>
+      {/* Previous / next arrows: top right, above the tour photos */}
+      <div className="wrap tc-controls" data-reveal>
+        <div className="tc-arrows">
+          <button type="button" onClick={() => go(-1)} disabled={edges.start} aria-label="Featured tours: previous">
+            <Chevron dir={-1} />
+          </button>
+          <button type="button" onClick={() => go(1)} disabled={edges.end} aria-label="Featured tours: next">
+            <Chevron dir={1} />
+          </button>
+        </div>
+      </div>
+
+      <div className="tc-shell" data-reveal>
         <ul className="tc-track" ref={track} tabIndex={0} aria-label="Featured tours">
           {TOURS.map((t) => {
             const [from, amount] = splitPrice(t.price)
@@ -139,17 +107,6 @@ export function TourShowcase() {
             )
           })}
         </ul>
-      </div>
-
-      <div className="wrap tc-controls" data-reveal ref={controls}>
-        <div className="tc-arrows">
-          <button type="button" onClick={() => go(-1)} disabled={edges.start} aria-label="Featured tours: previous">
-            <Chevron dir={-1} />
-          </button>
-          <button type="button" onClick={() => go(1)} disabled={edges.end} aria-label="Featured tours: next">
-            <Chevron dir={1} />
-          </button>
-        </div>
       </div>
     </section>
   )

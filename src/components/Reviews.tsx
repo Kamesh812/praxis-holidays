@@ -34,7 +34,7 @@ export function Reviews() {
         </div>
       </div>
       <div className="wrap wrap-bleed" data-reveal>
-        <Rail label="Client reviews">
+        <Rail label="Client reviews" controlsTop>
           {R.items.map((r) => (
             <Review key={r.name} {...r} />
           ))}

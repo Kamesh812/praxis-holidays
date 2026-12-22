@@ -13,12 +13,15 @@ export function Rail({
   children,
   className = '',
   extra,
+  controlsTop = false,
 }: {
   label: string
   children: ReactNode
   className?: string
   /** Optional extra control shown before the arrows (e.g. a pause button). */
   extra?: ReactNode
+  /** Show the arrows above the rail (top right) instead of below it. */
+  controlsTop?: boolean
 }) {
   const ref = useRef<HTMLUListElement>(null)
   const go = (dir: 1 | -1) => {
@@ -27,20 +30,24 @@ export function Rail({
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' })
   }
+  const controls = (
+    <div className={controlsTop ? 'rail-ctl rail-ctl-top' : 'rail-ctl'}>
+      {extra}
+      <button type="button" onClick={() => go(-1)} aria-label={`${label}: previous`}>
+        <Arrow dir={-1} />
+      </button>
+      <button type="button" onClick={() => go(1)} aria-label={`${label}: next`}>
+        <Arrow dir={1} />
+      </button>
+    </div>
+  )
   return (
     <div className={`rail-wrap ${className}`}>
+      {controlsTop && controls}
       <ul className="rail" ref={ref} tabIndex={0} aria-label={label}>
         {children}
       </ul>
-      <div className="rail-ctl">
-        {extra}
-        <button type="button" onClick={() => go(-1)} aria-label={`${label}: previous`}>
-          <Arrow dir={-1} />
-        </button>
-        <button type="button" onClick={() => go(1)} aria-label={`${label}: next`}>
-          <Arrow dir={1} />
-        </button>
-      </div>
+      {!controlsTop && controls}
     </div>
   )
 }

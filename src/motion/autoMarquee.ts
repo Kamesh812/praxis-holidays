@@ -47,7 +47,7 @@ export function startAutoMarquee(wrap: HTMLElement, rail: HTMLElement, firstClon
   wrap.classList.add('is-auto') // native snap would fight the slow continuous movement
 
   // :hover is read live, so it stays right however the page scrolled under a still pointer.
-  const hovered = () => canHover.matches && wrap.matches(':hover')
+  const hovered = () => canHover.matches && rail.matches(':hover') // the cards only: hovering the arrow / pause buttons does not freeze the row
   const wants = (now: number) => visible && !document.hidden && !focus && now >= restUntil && !hovered()
 
   const frame = (now: number) => {
@@ -85,11 +85,13 @@ export function startAutoMarquee(wrap: HTMLElement, rail: HTMLElement, firstClon
       setTimeout(wake, REST_AFTER_MANUAL_MS + 20)
     }
   }
-  const onFocusIn = () => {
-    focus = true
+  // Pause for keyboard focus on a card only. A clicked arrow or pause button keeps focus after the click;
+  // counting that as "focus" left the row frozen until the visitor clicked somewhere else.
+  const onFocusIn = (e: FocusEvent) => {
+    focus = rail.contains(e.target as Node | null)
   }
   const onFocusOut = (e: FocusEvent) => {
-    if (!wrap.contains(e.relatedTarget as Node | null)) focus = false
+    focus = rail.contains(e.relatedTarget as Node | null)
   }
   const onVisibility = () => {
     if (document.hidden) {
