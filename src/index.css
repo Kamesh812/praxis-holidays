@@ -77,10 +77,10 @@ button { cursor: pointer; }
 .hdr-nav button svg { transition: transform 0.3s var(--ease); }
 .hdr-nav button[aria-expanded='true'] svg { transform: rotate(180deg); }
 .hdr-tools { display: flex; align-items: center; gap: 10px; }
-.hsearch { display: flex; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding-left: 14px; }
-.hsearch input { width: 120px; border: 0; background: none; padding: 9px 0; outline: none; font-size: 14px; }
+.hsearch { display: flex; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding-left: 18px; }
+.hsearch input { width: clamp(170px, 16vw, 240px); min-width: 0; border: 0; background: none; padding: 11px 0; outline: none; font-size: 14.5px; line-height: 1.4; }
 .hsearch:focus-within { border-color: var(--brass); }
-.hsearch button { border: 0; background: none; padding: 9px 12px; display: grid; place-items: center; }
+.hsearch button { border: 0; background: none; padding: 11px 15px; display: grid; place-items: center; }
 .hdr-cta { padding: 12px 22px; }
 .burger { display: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; position: relative; }
 .burger span { position: absolute; left: 13px; right: 13px; height: 1.6px; background: var(--ink); transition: transform 0.3s var(--ease); }
@@ -178,39 +178,41 @@ button { cursor: pointer; }
 .wrap:not(.wrap-bleed) .rail { padding-right: 0; }
 .wrap:not(.wrap-bleed) .rail-ctl { padding-right: 0; max-width: none; }
 
-/* Tour package cards (section-scoped) */
+/* Tour package cards - slim frame (22 Dec 2026). Each tour is a white card on the warm sand canvas with
+   a thin frame (5px around the photo, hairline outline) instead of the earlier 10px frame. Photos have a
+   light top scrim for the duration badge. Cards in a row stretch to equal height and the price row is
+   pushed to the bottom, so 1- or 2-line titles and routes never shift the price/arrow baseline. */
+.tours { background: #f3ede2; }
 .tc-shell { padding-left: max(var(--gut), calc((100vw - 1360px) / 2 + var(--gut))); }
-.tc-track { display: flex; gap: clamp(18px, 2vw, 28px); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 0; scrollbar-width: none; padding: 6px var(--gut) 28px 0; overscroll-behavior-x: contain; outline-offset: 6px; }
+.tc-track { display: flex; gap: clamp(24px, 2.6vw, 40px); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 0; scrollbar-width: none; padding: 6px var(--gut) 28px 0; overscroll-behavior-x: contain; outline-offset: 6px; }
 .tc-track::-webkit-scrollbar { display: none; }
 /* Scroll-driven horizontal mode (src/motion/horizontalTours.ts, 768px+): GSAP moves the track. */
 .tours.is-hscroll .tc-shell { overflow-x: clip; overflow-y: visible; }
 .tours.is-hscroll .tc-track { overflow: visible; scroll-snap-type: none; will-change: transform; }
-.tours.is-hscroll .tc-progress span { transition: none; }
 .tours.is-hscroll .tours-h1 { opacity: var(--tours-head, 1); }
-.tc-card { position: relative; flex: none; width: clamp(290px, 27vw, 400px); scroll-snap-align: start; display: flex; flex-direction: column; background: #fff; border: 1px solid rgba(15, 27, 45, 0.08); border-radius: 22px; padding: 10px; box-shadow: 0 1px 0 rgba(15, 27, 45, 0.02); transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease), border-color 0.4s; }
-.tc-card:hover, .tc-card:focus-within { transform: translateY(-6px); box-shadow: 0 26px 50px -28px rgba(15, 27, 45, 0.45); border-color: rgba(176, 122, 63, 0.35); }
-.tc-media { position: relative; aspect-ratio: 3 / 2; border-radius: 15px; overflow: hidden; background: var(--sand); isolation: isolate; }
-.tc-media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.001); transition: transform 1.2s var(--ease); }
-.tc-card:hover .tc-media img, .tc-card:focus-within .tc-media img { transform: scale(1.07); }
-.tc-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 18, 32, 0.38) 0%, rgba(10, 18, 32, 0) 38%); pointer-events: none; }
+.tc-card { position: relative; flex: none; width: clamp(290px, 27vw, 400px); scroll-snap-align: start; display: flex; flex-direction: column; padding: 5px; background: #fff; border: 1px solid rgba(15, 27, 45, 0.07); border-radius: 20px; box-shadow: 0 1px 2px rgba(15, 27, 45, 0.03); transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease), border-color 0.4s; }
+.tc-card:hover, .tc-card:focus-within { transform: translateY(-4px); box-shadow: 0 22px 44px -28px rgba(15, 27, 45, 0.4); border-color: rgba(176, 122, 63, 0.3); }
+.tc-media { position: relative; aspect-ratio: 3 / 2; border-radius: 16px; overflow: hidden; background: #e6dccb; isolation: isolate; }
+.tc-media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.001); transition: transform 1.1s var(--ease); }
+.tc-card:hover .tc-media img, .tc-card:focus-within .tc-media img { transform: scale(1.05); }
+.tc-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12, 22, 18, 0.36) 0%, rgba(12, 22, 18, 0) 32%); pointer-events: none; }
 .tc-badge { position: absolute; z-index: 1; top: 14px; left: 14px; display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px 7px 11px; border-radius: 999px; background: rgba(10, 18, 32, 0.42); border: 1px solid rgba(255, 255, 255, 0.28); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
-.tc-body { display: flex; flex-direction: column; flex: 1; padding: 20px 12px 8px; }
-.tc-title { font-family: var(--serif); font-weight: 400; font-size: clamp(20px, 1.6vw, 24px); line-height: 1.22; letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
+.tc-body { display: flex; flex-direction: column; flex: 1; padding: 18px 14px 12px; }
+.tc-title { --lh: 1.22; min-height: calc(2em * var(--lh)); font-family: var(--serif); font-weight: 400; font-size: clamp(20px, 1.6vw, 24px); line-height: var(--lh); letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
 .tc-title a { text-decoration: none; }
-.tc-title a::after { content: ''; position: absolute; inset: 0; border-radius: 22px; }
+.tc-title a::after { content: ''; position: absolute; inset: 0; border-radius: 20px; } /* whole card is the link */
 .tc-title a:focus-visible { outline: none; }
 .tc-card:has(.tc-title a:focus-visible) { outline: 2px solid var(--brass); outline-offset: 3px; }
-.tc-route { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 20px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
-.tc-route svg { flex: none; margin-top: 3px; color: var(--brass-d); }
-.tc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); }
-.tc-price { display: grid; gap: 2px; line-height: 1.1; }
-.tc-from { font-size: 10.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-2); opacity: 0.8; }
-.tc-amount { font-family: var(--serif); font-size: 22px; font-weight: 400; color: var(--ink); letter-spacing: -0.01em; }
-.tc-go { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); color: var(--ink); transition: background 0.4s var(--ease), color 0.4s, border-color 0.4s, transform 0.4s var(--ease); }
+.tc-route { --lh: 1.55; min-height: calc(2em * var(--lh)); display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 18px; font-size: 14.5px; line-height: var(--lh); color: #6b675d; }
+.tc-route svg { flex: none; margin-top: 3px; color: #a17d4f; }
+.tc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
+.tc-price { display: grid; gap: 3px; line-height: 1.1; }
+.tc-from { font-size: 10.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #7a7468; }
+.tc-amount { font-size: 19px; font-weight: 700; color: var(--ink); letter-spacing: -0.005em; }
+.tc-go { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(15, 27, 45, 0.22); color: var(--ink); transition: background 0.4s var(--ease), color 0.4s, border-color 0.4s, transform 0.4s var(--ease); }
 .tc-card:hover .tc-go, .tc-card:focus-within .tc-go { background: var(--ink); border-color: var(--ink); color: #fff; transform: rotate(-35deg); }
-.tc-controls { display: flex; align-items: center; gap: 28px; margin-top: 6px; }
-.tc-progress { flex: 1; height: 2px; background: var(--line); overflow: hidden; border-radius: 2px; }
-.tc-progress span { display: block; height: 100%; background: var(--ink); transition: transform 0.35s var(--ease), width 0.35s var(--ease); }
+/* Previous / next arrows at the bottom left (the progress line and "View all Tours" button were removed). */
+.tc-controls { display: flex; align-items: center; justify-content: flex-start; gap: 28px; margin-top: 6px; }
 .tc-arrows { display: flex; gap: 10px; }
 .tc-arrows button { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--ink); background: transparent; color: var(--ink); transition: background 0.3s, color 0.3s, opacity 0.3s; }
 .tc-arrows button:hover:not(:disabled) { background: var(--ink); color: #fff; }
@@ -218,6 +220,7 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .tc-card, .tc-media img, .tc-go { transition: none; }
   .tc-card:hover, .tc-card:focus-within { transform: none; }
+  .tc-card:hover .tc-media img, .tc-card:focus-within .tc-media img { transform: none; }
 }
 
 /* --------------------------------------------------------------------- why */
@@ -387,6 +390,7 @@ button { cursor: pointer; }
   .mobile.is-open { display: grid; align-content: start; gap: 4px; animation: drop 0.3s var(--ease); }
   .mobile .hsearch { margin-bottom: 12px; }
   .mobile .hsearch input { width: 100%; }
+  .hdr-bar .hsearch input { width: clamp(180px, 32vw, 300px); }
   .mobile summary { list-style: none; cursor: pointer; font-family: var(--serif); font-size: 26px; padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
   .mobile summary::-webkit-details-marker { display: none; }
   .mobile summary::after { content: '+'; color: var(--brass-d); }

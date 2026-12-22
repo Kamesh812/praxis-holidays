@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { TOURS, TOURS_CTA, TOURS_H1, site } from '../data/content'
+import { TOURS, TOURS_H1, site } from '../data/content'
 import { dims } from '../data/images'
 import type { HorizontalHandle } from '../motion/horizontalTours'
 
@@ -20,18 +20,14 @@ export function TourShowcase() {
   const section = useRef<HTMLElement>(null)
   const shell = useRef<HTMLDivElement>(null)
   const controls = useRef<HTMLDivElement>(null)
-  const barEl = useRef<HTMLSpanElement>(null)
   const horizontal = useRef<HorizontalHandle | null>(null)
-  const [bar, setBar] = useState({ size: 0.3, at: 0 })
   const [edges, setEdges] = useState({ start: true, end: false })
 
   const measure = useCallback(() => {
     const el = track.current
-    // While the scroll-driven mode runs, the bar and arrows follow the page scroll instead.
+    // While the scroll-driven mode runs, the arrows follow the page scroll instead.
     if (!el || section.current?.classList.contains('is-hscroll')) return
     const max = el.scrollWidth - el.clientWidth
-    const size = el.scrollWidth > 0 ? Math.min(1, el.clientWidth / el.scrollWidth) : 1
-    setBar({ size, at: max > 0 ? (el.scrollLeft / max) * (1 - size) : 0 })
     setEdges({ start: el.scrollLeft <= 4, end: el.scrollLeft >= max - 4 })
   }, [])
 
@@ -61,14 +57,7 @@ export function TourShowcase() {
           track: tr,
           controls: controls.current,
           signal: ac.signal,
-          onProgress: (p, share) => {
-            const size = Math.min(1, share)
-            const span = barEl.current
-            if (span) {
-              // Updated directly (every frame while scrolling) instead of re-rendering the cards.
-              span.style.width = `${size * 100}%`
-              span.style.transform = `translateX(${(p * (1 - size) * 100) / size}%)`
-            }
+          onProgress: (p) => {
             const start = p <= 0.01
             const end = p >= 0.99
             setEdges((e) => (e.start === start && e.end === end ? e : { start, end }))
@@ -153,9 +142,6 @@ export function TourShowcase() {
       </div>
 
       <div className="wrap tc-controls" data-reveal ref={controls}>
-        <div className="tc-progress" aria-hidden="true">
-          <span ref={barEl} style={{ width: `${bar.size * 100}%`, transform: `translateX(${(bar.at / bar.size) * 100}%)` }} />
-        </div>
         <div className="tc-arrows">
           <button type="button" onClick={() => go(-1)} disabled={edges.start} aria-label="Featured tours: previous">
             <Chevron dir={-1} />
@@ -164,12 +150,6 @@ export function TourShowcase() {
             <Chevron dir={1} />
           </button>
         </div>
-      </div>
-
-      <div className="wrap center" data-reveal>
-        <a className="btn btn-dark" href={site(TOURS_CTA.href)}>
-          {TOURS_CTA.label}
-        </a>
       </div>
     </section>
   )
